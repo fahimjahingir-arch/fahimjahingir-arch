@@ -20,7 +20,9 @@ FX = Path(__file__).with_name("pixel") / "fx"
 
 # the shot, in seconds on the shared loop
 CAST_T, FIRE_T, HOLD_T, FADE_T = 2.0, 3.0, 6.6, 7.5
-HAND_X, HAND_Y = 362, 322                       # where the spell gathers in his hand
+HAND_X, HAND_Y = 366, 317                       # the extended hand, where the spell gathers
+SHOULDER_X, SHOULDER_Y = 327, 302               # his shoulder on the canvas
+ARM_SZ, ARM_SHX, ARM_SHY = 58, 7, 9             # arm buffer size and the shoulder inside it
 CAST_R = 104                                     # drawn size of the casting circle
 
 ART_X, ART_Y, ART_SCALE = 6, 24, 1.22
@@ -86,7 +88,8 @@ def art():
 
 
 def frames(kind: str, x: float, y: float, w: float, h: float,
-           t0: float, t1: float, mode: str, extra: str = "") -> str:
+           t0: float, t1: float, mode: str, extra: str = "",
+           lo: int = 0, hi: int | None = None) -> str:
     """Play a folder of PNG frames as a sprite animation between t0 and t1.
 
     mode "cycle" loops the frames over the window; mode "progress" plays them once across
@@ -95,6 +98,7 @@ def frames(kind: str, x: float, y: float, w: float, h: float,
     """
     files = sorted(FX.glob(f"{kind}_*.png"), key=lambda f: int(f.stem.split("_")[1]))
     assert files, f"no {kind} frames in {FX}; run node pixel/fx.js first"
+    files = files[lo:hi]
     n = len(files)
     out = []
     for i, f in enumerate(files):
@@ -123,6 +127,20 @@ def frames(kind: str, x: float, y: float, w: float, h: float,
                    f'<animate attributeName="opacity" dur="{T}s" repeatCount="indefinite" '
                    f'calcMode="discrete" keyTimes="{kt}" values="{";".join(vals)}"/></image>')
     return "".join(out)
+
+
+def arm():
+    """His casting arm, drawn in the coat's own tones: it swings up, then holds extended.
+
+    The reference is a single flat illustration whose arms are not separable from the coat,
+    so this arm is drawn rather than cut out of it, and sits on top of the art.
+    """
+    size = ARM_SZ * ART_SCALE
+    x = SHOULDER_X - ARM_SHX * ART_SCALE
+    y = SHOULDER_Y - ARM_SHY * ART_SCALE
+    swing = frames("arm", x, y, size, size, CAST_T, FIRE_T, "progress", lo=0, hi=5)
+    hold = frames("arm", x, y, size, size, FIRE_T, FADE_T, "cycle", lo=5)
+    return swing + hold
 
 
 def cast():
@@ -198,7 +216,7 @@ def build():
             f'role="img" aria-label="Pixel-art character with a frost dragon spirit beside a '
             f'player-select panel listing Fahim Jahingir\'s projects and stats">'
             f'<clipPath id="c"><rect width="{W}" height="{H}" rx="16"/></clipPath>'
-            f'<g clip-path="url(#c)">{background()}{art()}{panel()}{impact()}{beam()}{cast()}</g></svg>')
+            f'<g clip-path="url(#c)">{background()}{art()}{arm()}{panel()}{impact()}{beam()}{cast()}</g></svg>')
 
 
 if __name__ == "__main__":
