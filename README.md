@@ -4,20 +4,28 @@
 
 ### Hi, I'm Fahim 👋
 
-I build machine-learning and data systems for biomedical problems: models that read biosignals and medical images, and the pipelines and evaluation that make them trustworthy.
-
-**Interests:** AI/ML · data engineering · neuroscience · oncology · LLM applications
+Biomedical engineering and computer science student at UT Austin, interested in computational
+biology, machine learning and biomedical data science. I build reproducible research pipelines for
+molecular, genomic, clinical and imaging data, with the emphasis on validation and statistical
+rigour rather than headline accuracy.
 
 ### Projects
 
 | | |
 |---|---|
-| 🧠 **[Somnus](https://github.com/fahimjahingir-arch/somnus)** | Sleep staging from a single EEG channel. CNN + transformer, tested on people it has never seen, aged 25–89 (κ = 0.73). PyTorch · MNE · R |
-| 🔬 *Coming next* | Tumour segmentation and classification from medical imaging |
+| 🧬 **[Pseudobulk Atlas](https://github.com/fahimjahingir-arch/pseudobulk-atlas)** | Single-cell transcriptomics done carefully: 24,119 QC-passed cells from 8 paired donors, doublet calls benchmarked against genotype truth, batch-integration trade-offs, and donor-aware pseudobulk differential expression. Scanpy · scVI · PyDESeq2 |
+| 💊 **[hERG Scaffold-Split Benchmark](https://github.com/fahimjahingir-arch/herg-scaffold-split-benchmark)** | How much does random-split validation overstate generalisation to new chemistry? AUROC 0.923 under random splits vs 0.847 when test compounds are genuinely novel. RDKit · scikit-learn |
+| 🧠 **[Oncoscope](https://github.com/fahimjahingir-arch/oncoscope)** | Brain-tumour MRI segmentation and classification, tested on 48 held-out patients (93.8% per-patient accuracy). Erasing the tumour only drops accuracy to 83.5%, which says a lot about what the model is really using. PyTorch |
+| 😴 **[Somnus](https://github.com/fahimjahingir-arch/somnus)** | Sleep staging from a single EEG channel with a CNN + transformer, tested on people it has never seen, aged 25–89 (κ = 0.73, against the κ ≈ 0.76–0.80 two human scorers typically reach). PyTorch · MNE · R |
+| 🦴 **[Sacral Resection Guide](https://github.com/fahimjahingir-arch/sacral-resection-guide)** | CT-to-print pipeline for a patient-specific surgical guide: resection planning, seating-stability simulation and FEA. Research prototype, not clinically validated. |
 
 ### Toolbox
 
-`Python` `PyTorch` `scikit-learn` `pandas` `SQL` `R / ggplot2` `MNE` `Git` `GitHub Actions`
+**Languages** `Python` `R` `SQL`
+**Analysis** `NumPy` `pandas` `SciPy` `scikit-learn` `statsmodels` `ggplot2`
+**Domain** `RDKit` `Scanpy` `AnnData` `scVI` `PyDESeq2` `MNE`
+**Deep learning** `PyTorch`
+**Engineering** `Git` `pytest` `GitHub Actions`
 
 ---
 
