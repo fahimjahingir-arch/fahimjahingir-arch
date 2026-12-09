@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="banner.svg" alt="Pixel ninja breathes a fireball that ignites the name Fahim Jahingir" width="100%">
+  <img src="arena.svg" alt="Pixel-art brawl: six fighters sharing one face trade sword, fire, water, light and arcane attacks above a floating platform, beside a panel of project stats" width="100%">
 </p>
 
 ### Hi, I'm Fahim 👋
@@ -30,4 +30,5 @@ rigour rather than headline accuracy.
 
 ---
 
-<sub>Banner: original pixel art, generated as an animated SVG by <code>make_banner.py</code>.</sub>
+<sub>Banner: original pixel art, generated as an animated SVG by <code>make_arena.py</code>. The earlier
+ninja banner is still here as <code>banner.svg</code> (<code>make_banner.py</code>).</sub>
