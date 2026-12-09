@@ -16,15 +16,15 @@ from make_hero import FONT, text_path, text_w  # shared 5x7 pixel font
 W, H, T = 1200, 520, 10.0
 OUT = Path(__file__).with_name("profile.svg")
 ART = Path(__file__).with_name("pixel") / "reskin_full.png"
-FRAMES_DIR = Path(__file__).with_name("pixel") / "frames"
+FX = Path(__file__).with_name("pixel") / "fx"
 
 # the shot, in seconds on the shared loop
-CHARGE_T, FIRE_T, HOLD_T, FADE_T = 2.3, 3.1, 6.3, 7.0
-BEAM_X, BEAM_H, BEAM_W = 326, 164, 234          # the beam spans from his hand to the panel border
-HAND_X, HAND_Y = 338, 322                       # where the charge glow gathers
+CAST_T, FIRE_T, HOLD_T, FADE_T = 2.0, 3.0, 6.6, 7.5
+HAND_X, HAND_Y = 362, 322                       # where the spell gathers in his hand
+CAST_R = 104                                     # drawn size of the casting circle
 
-ART_X, ART_Y, ART_SCALE = 8, 22, 1.30
-PANEL_X, PANEL_Y, PANEL_W, PANEL_H = 548, 28, 616, 478
+ART_X, ART_Y, ART_SCALE = 6, 24, 1.22
+PANEL_X, PANEL_Y, PANEL_W, PANEL_H = 596, 28, 568, 478
 TR = 'type="translate" additive="sum"'
 PAD = 22
 
@@ -76,7 +76,7 @@ def art():
     w, h = 340 * ART_SCALE, 350 * ART_SCALE
     # a slow float, so the piece breathes without the art itself being re-drawn
     float_ = anim("transform", [(0, "0 0"), (T / 2, "0 -8")], tag="animateTransform", extra=TR)
-    recoil = anim("transform", [(0, "0 0"), (CHARGE_T, "0 0"), (FIRE_T - 0.06, "7 0"),
+    recoil = anim("transform", [(0, "0 0"), (CAST_T, "0 0"), (FIRE_T - 0.06, "7 0"),
                                 (FIRE_T + 0.12, "-9 0"), (HOLD_T, "-5 0"), (FADE_T + 0.4, "0 0")],
                   tag="animateTransform", extra=TR)
     return (f'<g>{float_}<g>{recoil}'
@@ -85,69 +85,71 @@ def art():
             f'href="data:image/png;base64,{data}"/></g></g>')
 
 
-def beam():
-    """Eight frames of the ice beam, shown one at a time while the shot is firing."""
-    files = sorted(FRAMES_DIR.glob("beam_*.png"))[::2][:8]
-    assert files, "no beam frames; run node pixel/beam.js first"
+def frames(kind: str, x: float, y: float, w: float, h: float,
+           t0: float, t1: float, mode: str, extra: str = "") -> str:
+    """Play a folder of PNG frames as a sprite animation between t0 and t1.
+
+    mode "cycle" loops the frames over the window; mode "progress" plays them once across
+    it and holds the last one. Each frame is one <image> whose opacity is switched on and
+    off discretely, which is the only way to flip frames inside a plain <img> SVG.
+    """
+    files = sorted(FX.glob(f"{kind}_*.png"), key=lambda f: int(f.stem.split("_")[1]))
+    assert files, f"no {kind} frames in {FX}; run node pixel/fx.js first"
     n = len(files)
-    slot = 0.085                                  # seconds each frame is on screen
-    out = [f'<g>']
+    out = []
     for i, f in enumerate(files):
         data = base64.b64encode(f.read_bytes()).decode()
-        # build the on/off pattern for this frame across the firing window
         times, vals = [0.0], ["0"]
-        t = FIRE_T + i * slot
-        while t < HOLD_T:
-            times += [t, t + slot]
+        if mode == "cycle":
+            slot = 0.075
+            t = t0 + i * slot
+            while t < t1:
+                times += [t, min(t1, t + slot)]
+                vals += ["1", "0"]
+                t += slot * n
+        else:
+            span = (t1 - t0) / n
+            a, b = t0 + i * span, t0 + (i + 1) * span
+            if i == n - 1:
+                b = t1
+            times += [a, b]
             vals += ["1", "0"]
-            t += slot * n
         times.append(T)
         vals.append("0")
-        kt = ";".join(f"{min(1.0, x / T):.4f}" for x in times)
-        out.append(f'<image x="{BEAM_X}" y="{HAND_Y - BEAM_H // 2}" width="{BEAM_W}" height="{BEAM_H}" '
-                   f'preserveAspectRatio="none" image-rendering="pixelated" opacity="0" '
+        kt = ";".join(f"{min(1.0, max(0.0, v / T)):.4f}" for v in times)
+        out.append(f'<image x="{x:.0f}" y="{y:.0f}" width="{w:.0f}" height="{h:.0f}" '
+                   f'preserveAspectRatio="none" image-rendering="pixelated" opacity="0" {extra} '
                    f'href="data:image/png;base64,{data}">'
                    f'<animate attributeName="opacity" dur="{T}s" repeatCount="indefinite" '
                    f'calcMode="discrete" keyTimes="{kt}" values="{";".join(vals)}"/></image>')
-    out.append("</g>")
     return "".join(out)
 
 
-def charge():
-    """A knot of frost gathering at his hand just before the shot."""
-    o = []
-    for r, col, op in ((26, "#2f8fd0", ".55"), (15, "#6fd0f5", ".8"), (7, "#eaf9ff", "1")):
-        o.append(f'<circle cx="{HAND_X}" cy="{HAND_Y}" r="0" fill="{col}" opacity="{op}">'
-                 + anim("r", [(0, "0"), (CHARGE_T, "0"), (FIRE_T - 0.08, str(r)),
-                              (FIRE_T + 0.25, "0")]) + "</circle>")
-    return "".join(o)
+def cast():
+    """The rune circle in his hand: it gathers, then holds while the beam runs."""
+    return frames("cast", HAND_X - CAST_R / 2, HAND_Y - CAST_R / 2, CAST_R, CAST_R,
+                  CAST_T, HOLD_T, "cycle")
+
+
+def beam():
+    """The blast itself, stretched from the circle to the panel's border."""
+    x = HAND_X + 8
+    w = PANEL_X + 8 - x
+    return frames("beam", x, HAND_Y - 92, w, 184, FIRE_T, HOLD_T, "cycle")
 
 
 def impact():
-    """The panel's left edge freezes over where the beam lands, then clears."""
-    x, y, h = PANEL_X, PANEL_Y, PANEL_H
-    on = [(0, "0"), (FIRE_T + 0.18, "0"), (FIRE_T + 0.42, "1"), (HOLD_T, "1"), (FADE_T, "0")]
-    o = [f'<g>']
-    # a sheet of ice climbing the border
-    o.append(f'<rect x="{x - 3}" y="{y}" width="7" height="{h}" fill="#eaf9ff" opacity="0">'
-             + anim("opacity", on) + "</rect>")
-    o.append(f'<rect x="{x - 14}" y="{y}" width="34" height="{h}" fill="#6fd0f5" opacity="0" rx="3">'
-             + anim("opacity", [(t, str(float(v) * 0.55)) for t, v in on]) + "</rect>")
-    o.append(f'<rect x="{x - 4}" y="{y}" width="12" height="{h}" fill="#c9f0ff" opacity="0">'
-             + anim("opacity", [(t, str(float(v) * 0.9)) for t, v in on]) + "</rect>")
-    # frost spikes biting into the panel
-    for i in range(9):
-        yy = y + 18 + i * (h - 36) / 8
-        ln = 26 if i % 2 else 44
-        o.append(f'<path fill="#eaf9ff" opacity="0" d="M{x} {yy - 9:.0f} L{x + ln} {yy:.0f} '
-                 f'L{x} {yy + 9:.0f} Z">' + anim("opacity", [(t, str(float(v) * 0.85)) for t, v in on])
-                 + "</path>")
-    # a brief flash at the point of contact
-    o.append(f'<circle cx="{x}" cy="{HAND_Y}" r="0" fill="#ffffff" opacity=".9">'
-             + anim("r", [(0, "0"), (FIRE_T + 0.16, "0"), (FIRE_T + 0.3, "46"),
-                          (FIRE_T + 0.7, "0")]) + "</circle>")
-    o.append("</g>")
-    return "".join(o)
+    """Frost climbing the border where the beam lands, built from the same palette."""
+    # mirrored, so the sheet of ice lands on the border and the shards grow outward
+    # toward the beam instead of across the panel's text
+    x, w = PANEL_X - 102, 118
+    grow = (f'<g transform="translate({2 * x + w} 0) scale(-1 1)">'
+            + frames("impact", x, PANEL_Y, w, PANEL_H, FIRE_T + 0.25, HOLD_T, "progress")
+            + "</g>")
+    flash = (f'<circle cx="{PANEL_X}" cy="{HAND_Y}" r="0" fill="#ffffff" opacity=".85">'
+             + anim("r", [(0, "0"), (FIRE_T + 0.2, "0"), (FIRE_T + 0.38, "54"),
+                          (FIRE_T + 0.9, "0")]) + "</circle>")
+    return grow + flash
 
 
 def panel():
@@ -196,7 +198,7 @@ def build():
             f'role="img" aria-label="Pixel-art character with a frost dragon spirit beside a '
             f'player-select panel listing Fahim Jahingir\'s projects and stats">'
             f'<clipPath id="c"><rect width="{W}" height="{H}" rx="16"/></clipPath>'
-            f'<g clip-path="url(#c)">{background()}{art()}{charge()}{beam()}{panel()}{impact()}</g></svg>')
+            f'<g clip-path="url(#c)">{background()}{art()}{panel()}{impact()}{beam()}{cast()}</g></svg>')
 
 
 if __name__ == "__main__":
