@@ -15,7 +15,8 @@ from make_hero import FONT, text_path, text_w  # shared 5x7 pixel font
 
 W, H, T = 1200, 520, 10.0
 OUT = Path(__file__).with_name("profile.svg")
-ART = Path(__file__).with_name("pixel") / "reskin_full.png"
+ART = Path(__file__).with_name("pixel") / "art_q.png"
+WING = {"x": 0, "y": 31, "w": 176, "h": 211}    # where the animated wing patch sits in the art
 FX = Path(__file__).with_name("pixel") / "fx"
 
 # the shot, in seconds on the shared loop
@@ -81,15 +82,17 @@ def art():
     recoil = anim("transform", [(0, "0 0"), (CAST_T, "0 0"), (FIRE_T - 0.06, "7 0"),
                                 (FIRE_T + 0.12, "-9 0"), (HOLD_T, "-5 0"), (FADE_T + 0.4, "0 0")],
                   tag="animateTransform", extra=TR)
+    wing = frames("wingq", ART_X + WING["x"] * ART_SCALE, ART_Y + WING["y"] * ART_SCALE,
+                  WING["w"] * ART_SCALE, WING["h"] * ART_SCALE, 0.0, T, "cycle", slot=0.17)
     return (f'<g>{float_}<g>{recoil}'
             f'<image x="{ART_X}" y="{ART_Y}" width="{w:.0f}" height="{h:.0f}" '
             f'image-rendering="pixelated" preserveAspectRatio="xMidYMid meet" '
-            f'href="data:image/png;base64,{data}"/></g></g>')
+            f'href="data:image/png;base64,{data}"/>{wing}</g></g>')
 
 
 def frames(kind: str, x: float, y: float, w: float, h: float,
            t0: float, t1: float, mode: str, extra: str = "",
-           lo: int = 0, hi: int | None = None) -> str:
+           lo: int = 0, hi: int | None = None, slot: float = 0.075) -> str:
     """Play a folder of PNG frames as a sprite animation between t0 and t1.
 
     mode "cycle" loops the frames over the window; mode "progress" plays them once across
@@ -105,7 +108,6 @@ def frames(kind: str, x: float, y: float, w: float, h: float,
         data = base64.b64encode(f.read_bytes()).decode()
         times, vals = [0.0], ["0"]
         if mode == "cycle":
-            slot = 0.075
             t = t0 + i * slot
             while t < t1:
                 times += [t, min(t1, t + slot)]
