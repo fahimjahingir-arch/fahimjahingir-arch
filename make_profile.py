@@ -48,8 +48,10 @@ ART_Y = PORT["y"] + 16
 # --- the shot, in seconds on the loop ------------------------------------------
 # charge -> wind back -> snap forward -> fire -> settle, the shape of an anime special
 CHARGE_T, SNAP_T, FIRE_T, HOLD_T, FADE_T = 1.9, 3.3, 3.5, 6.6, 7.6
-ORB = dict(ax=289, ay=258, size=104)           # the charge, at his hand in artwork coordinates
-FIGURE = dict(x=207, y=153, w=73, h=183)        # the patch that moves him, not the dragon
+# The charge masses at the frame's edge, not on his body. Earlier versions put it at his
+# hand and drove him back and forth into it; at hip height that motion read as thrusting.
+# The figure is now completely still and the energy breaks out of the picture instead.
+ORB_SIZE = 150
 
 NAME = "FAHIM JAHINGIR"
 TITLE = "RESEARCH ENGINEER"
@@ -152,7 +154,7 @@ def portrait():
          f'fill="none" stroke="#1d2744" stroke-width="2"/>',
          f'<g>{float_}<image x="{ART_X:.0f}" y="{ART_Y:.0f}" width="{aw:.0f}" '
          f'height="{ah:.0f}" image-rendering="pixelated" href="data:image/png;base64,{data}"/>'
-         f'{figure()}{orb()}</g>']
+         f'</g>']
     # name plate along the bottom of the frame
     py = p["y"] + p["h"] - plate_h - 10
     o.append(f'<rect x="{p["x"] + 10}" y="{py}" width="{p["w"] - 20}" height="{plate_h}" fill="{INK}"/>')
@@ -163,30 +165,19 @@ def portrait():
     return "".join(o)
 
 
-def figure():
-    """Only he winds back and lunges: a patch of the artwork resampled around his body,
-    so the dragon behind him does not move with him."""
-    fx_ = ART_X + FIGURE["x"] * ART_SCALE
-    fy = ART_Y + FIGURE["y"] * ART_SCALE
-    fw, fh = FIGURE["w"] * ART_SCALE, FIGURE["h"] * ART_SCALE
-    wind = frames_anim("char", fx_, fy, fw, fh, CHARGE_T, FIRE_T, "progress", lo=0, hi=5)
-    settle = frames_anim("char", fx_, fy, fw, fh, FIRE_T, FADE_T + 0.6, "progress", lo=5)
-    return wind + settle
-
-
-def orb():
-    """The charge gathering in front of him, growing until the release."""
-    cx = ART_X + ORB["ax"] * ART_SCALE
-    cy = ART_Y + ORB["ay"] * ART_SCALE
-    sz = ORB["size"]
-    return frames_anim("orb", cx - sz / 2, cy - sz / 2, sz, sz, CHARGE_T, SNAP_T, "progress")
+def muzzle():
+    """Frost massing at the right edge of the frame before it breaks out."""
+    cx = PORT["x"] + PORT["w"]
+    cy = PORT["y"] + PORT["h"] * 0.44
+    return frames_anim("orb", cx - ORB_SIZE / 2, cy - ORB_SIZE / 2, ORB_SIZE, ORB_SIZE,
+                       CHARGE_T, SNAP_T, "progress")
 
 
 # --- the shot: frost bursts out of the frame and freezes the panel -------------
 def blast():
-    gap_x0 = ART_X + ORB["ax"] * ART_SCALE
+    gap_x0 = PORT["x"] + PORT["w"] - 26
     gap_x1 = PANEL["x"] + 10
-    mid_y = ART_Y + ORB["ay"] * ART_SCALE
+    mid_y = PORT["y"] + PORT["h"] * 0.44
     beam = frames_anim("beam", gap_x0, mid_y - 78, gap_x1 - gap_x0, 156, FIRE_T, HOLD_T, "cycle")
     # frost on the panel's border, mirrored so the crystals grow back toward the beam
     x, w = PANEL["x"] - 54, 66
@@ -269,7 +260,7 @@ def build():
             f'role="img" aria-label="Character select screen: a frost spirit portrait on the left, '
             f'and a panel listing Fahim Jahingir\'s projects and statistics on the right">'
             f'<clipPath id="c"><rect width="{W}" height="{H}" rx="18"/></clipPath>'
-            f'<g clip-path="url(#c)"><g>{shake()}{background()}{portrait()}{panel()}{blast()}</g>'
+            f'<g clip-path="url(#c)"><g>{shake()}{background()}{portrait()}{panel()}{muzzle()}{blast()}</g>'
             f'{scanlines()}</g></svg>')
 
 
