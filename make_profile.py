@@ -48,7 +48,7 @@ ART_Y = PORT["y"] + 16
 # --- the shot, in seconds on the loop ------------------------------------------
 # charge -> wind back -> snap forward -> fire -> settle, the shape of an anime special
 CHARGE_T, SNAP_T, FIRE_T, HOLD_T, FADE_T = 1.9, 3.3, 3.5, 6.6, 7.6
-ORB = dict(ax=248, ay=245, size=116)            # the charge, in artwork coordinates
+ORB = dict(ax=289, ay=258, size=104)           # the charge, at his hand in artwork coordinates
 FIGURE = dict(x=207, y=153, w=73, h=183)        # the patch that moves him, not the dragon
 
 NAME = "FAHIM JAHINGIR"
