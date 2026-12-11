@@ -46,7 +46,9 @@ ART_X = PORT["x"] + (PORT["w"] - ART_W * ART_SCALE) / 2
 ART_Y = PORT["y"] + 16
 
 # --- the shot, in seconds on the loop ------------------------------------------
-FIRE_T, HOLD_T, FADE_T = 3.0, 6.4, 7.4
+# charge -> wind back -> snap forward -> fire -> settle, the shape of an anime special
+CHARGE_T, SNAP_T, FIRE_T, HOLD_T, FADE_T = 1.9, 3.3, 3.5, 6.6, 7.6
+ORB = dict(ax=248, ay=245, size=116)            # the charge, in artwork coordinates
 
 NAME = "FAHIM JAHINGIR"
 TITLE = "RESEARCH ENGINEER"
@@ -140,15 +142,20 @@ def portrait():
     p = PORT
     data = base64.b64encode(ART.read_bytes()).decode()
     aw, ah = ART_W * ART_SCALE, ART_H * ART_SCALE
-    float_ = anim("transform", [(0, "0 0"), (T / 2, "0 -5")], tag="animateTransform",
-                  extra='type="translate" additive="sum"')
+    tr = 'type="translate" additive="sum"'
+    float_ = anim("transform", [(0, "0 0"), (T / 2, "0 -5")], tag="animateTransform", extra=tr)
+    # he leans away as the charge builds, then drives forward on the release
+    lunge = anim("transform", [(0, "0 0"), (CHARGE_T, "0 0"), (SNAP_T, "-9 3"),
+                               (FIRE_T + 0.12, "11 -2"), (HOLD_T, "5 0"), (FADE_T + 0.5, "0 0")],
+                 tag="animateTransform", extra=tr)
     plate_h = 46
     o = [f'<rect x="{p["x"]}" y="{p["y"]}" width="{p["w"]}" height="{p["h"]}" fill="#0a0f1e" '
          f'stroke="{INK}" stroke-width="5"/>',
          f'<rect x="{p["x"] + 8}" y="{p["y"] + 8}" width="{p["w"] - 16}" height="{p["h"] - 16}" '
          f'fill="none" stroke="#1d2744" stroke-width="2"/>',
-         f'<g>{float_}<image x="{ART_X:.0f}" y="{ART_Y:.0f}" width="{aw:.0f}" height="{ah:.0f}" '
-         f'image-rendering="pixelated" href="data:image/png;base64,{data}"/></g>']
+         f'<g>{float_}<g>{lunge}<image x="{ART_X:.0f}" y="{ART_Y:.0f}" width="{aw:.0f}" '
+         f'height="{ah:.0f}" image-rendering="pixelated" href="data:image/png;base64,{data}"/>'
+         f'{orb()}</g></g>']
     # name plate along the bottom of the frame
     py = p["y"] + p["h"] - plate_h - 10
     o.append(f'<rect x="{p["x"] + 10}" y="{py}" width="{p["w"] - 20}" height="{plate_h}" fill="{INK}"/>')
@@ -159,12 +166,20 @@ def portrait():
     return "".join(o)
 
 
+def orb():
+    """The charge gathering in front of him, growing until the release."""
+    cx = ART_X + ORB["ax"] * ART_SCALE
+    cy = ART_Y + ORB["ay"] * ART_SCALE
+    sz = ORB["size"]
+    return frames_anim("orb", cx - sz / 2, cy - sz / 2, sz, sz, CHARGE_T, SNAP_T, "progress")
+
+
 # --- the shot: frost bursts out of the frame and freezes the panel -------------
 def blast():
-    gap_x0 = PORT["x"] + PORT["w"] - 16
+    gap_x0 = ART_X + ORB["ax"] * ART_SCALE
     gap_x1 = PANEL["x"] + 10
-    mid_y = PORT["y"] + PORT["h"] * 0.46
-    beam = frames_anim("beam", gap_x0, mid_y - 86, gap_x1 - gap_x0, 172, FIRE_T, HOLD_T, "cycle")
+    mid_y = ART_Y + ORB["ay"] * ART_SCALE
+    beam = frames_anim("beam", gap_x0, mid_y - 78, gap_x1 - gap_x0, 156, FIRE_T, HOLD_T, "cycle")
     # frost on the panel's border, mirrored so the crystals grow back toward the beam
     x, w = PANEL["x"] - 54, 66
     ice = (f'<g transform="translate({2 * x + w} 0) scale(-1 1)">'
@@ -233,12 +248,21 @@ def panel():
     return "".join(o)
 
 
+def shake():
+    """A short kick at the release. Two pixels is plenty; more reads as a glitch."""
+    return anim("transform",
+                [(0, "0 0"), (FIRE_T, "0 0"), (FIRE_T + 0.06, "-3 2"), (FIRE_T + 0.14, "3 -2"),
+                 (FIRE_T + 0.22, "-2 1"), (FIRE_T + 0.34, "0 0")],
+                tag="animateTransform", extra='type="translate" additive="sum"')
+
+
 def build():
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" '
             f'role="img" aria-label="Character select screen: a frost spirit portrait on the left, '
             f'and a panel listing Fahim Jahingir\'s projects and statistics on the right">'
             f'<clipPath id="c"><rect width="{W}" height="{H}" rx="18"/></clipPath>'
-            f'<g clip-path="url(#c)">{background()}{portrait()}{panel()}{blast()}{scanlines()}</g></svg>')
+            f'<g clip-path="url(#c)"><g>{shake()}{background()}{portrait()}{panel()}{blast()}</g>'
+            f'{scanlines()}</g></svg>')
 
 
 if __name__ == "__main__":
