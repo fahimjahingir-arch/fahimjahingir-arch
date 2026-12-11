@@ -1,7 +1,17 @@
-"""Build profile.svg: the pixel character on the left, a player-select panel on the right.
+"""Build profile.svg: a character-select screen.
 
-The character art is a PNG made by pixel/reskin.js (the reference illustration with the skin
-recoloured) and is embedded here; the panel is drawn as vectors so the text stays crisp.
+What this does and does not do, after several attempts that did not work:
+
+* The artwork is left alone. Earlier versions pasted a hand-drawn arm and a rune circle onto
+  it; side by side with the illustration those read as flat two-tone shapes in a different
+  visual language, and they were the main reason the piece looked wrong.
+* The one effect that did hold up is the beam, because it comes from the skill's effect
+  system and shares the artwork's dithered, torn quality. So the frost now bursts out of the
+  portrait frame itself and freezes the data panel: no invented anatomy, and the source of
+  the power is the art.
+* Everything else is interface, which is what code is actually good at: exact layout, type
+  hierarchy, scanlines, bars, a cursor.
+
 Run:  python make_profile.py
 """
 
@@ -13,28 +23,36 @@ from pathlib import Path
 
 from make_hero import FONT, text_path, text_w  # shared 5x7 pixel font
 
-W, H, T = 1200, 520, 10.0
+W, H, T = 1200, 560, 10.0
 OUT = Path(__file__).with_name("profile.svg")
-ART = Path(__file__).with_name("pixel") / "art_q.png"
-WING = {"x": 0, "y": 31, "w": 176, "h": 211}    # where the animated wing patch sits in the art
-FX = Path(__file__).with_name("pixel") / "fx"
+PIX = Path(__file__).with_name("pixel")
+ART = PIX / "art_q.png"
+FX = PIX / "fx"
 
-# the shot, in seconds on the shared loop
-CAST_T, FIRE_T, HOLD_T, FADE_T = 2.0, 3.0, 6.6, 7.5
-HAND_X, HAND_Y = 366, 317                       # the extended hand, where the spell gathers
-SHOULDER_X, SHOULDER_Y = 327, 302               # his shoulder on the canvas
-ARM_SZ, ARM_SHX, ARM_SHY = 58, 7, 9             # arm buffer size and the shoulder inside it
-CAST_R = 104                                     # drawn size of the casting circle
+INK = "#0b0a12"          # frame and text
+PAPER = "#f3f6fb"        # panel fill
+MUTE = "#5d6678"         # secondary text
+ICE = "#6fd0f5"
+ICE_PALE = "#c9f0ff"
+ACCENT = "#9e2b38"       # the crimson from the artwork
 
-ART_X, ART_Y, ART_SCALE = 6, 24, 1.22
-PANEL_X, PANEL_Y, PANEL_W, PANEL_H = 596, 28, 568, 478
-TR = 'type="translate" additive="sum"'
-PAD = 22
+# --- layout -------------------------------------------------------------------
+PORT = dict(x=36, y=42, w=486, h=498)        # portrait frame
+PANEL = dict(x=556, y=42, w=608, h=498)      # data panel
+PAD = 24
+ART_W, ART_H = 340, 350
+ART_SCALE = min((PORT["w"] - 36) / ART_W, (PORT["h"] - 78) / ART_H)
+ART_X = PORT["x"] + (PORT["w"] - ART_W * ART_SCALE) / 2
+ART_Y = PORT["y"] + 16
+
+# --- the shot, in seconds on the loop ------------------------------------------
+FIRE_T, HOLD_T, FADE_T = 3.0, 6.4, 7.4
 
 NAME = "FAHIM JAHINGIR"
-CLASS_LINE = "RESEARCH ENGINEER"
+TITLE = "RESEARCH ENGINEER"
+PLATE = "TIDECALLER"
 STATS = [("REPOS", "8", .55), ("COMMITS", "58", .72),
-         ("TESTS GREEN", "50", .66), ("LANGUAGES", "PY / R", .5)]
+         ("TESTS GREEN", "50", .66), ("LANGUAGES", "PY / R", .50)]
 ABILITIES = [
     ("PSEUDOBULK ATLAS", "24,119 CELLS, 8 DONORS"),
     ("SCAFFOLD SPLIT", "AUROC .923 > .847"),
@@ -57,53 +75,10 @@ def anim(attr, frames, tag="animate", extra=""):
             f'keyTimes="{kt}" values="{vals}" keySplines="{spl}" {extra}/>')
 
 
-def background():
-    rr = random.Random(5)
-    B = 10
-    o = [f'<rect width="{W}" height="{H}" fill="#070910"/>']
-    for cx, cy, rad, col in ((300, 220, 320, "#16204a"), (190, 430, 230, "#1d1640"),
-                             (880, 120, 240, "#191334")):
-        cells = [(gx, gy) for gy in range(0, H, B) for gx in range(0, W, B)
-                 if ((gx - cx) / rad) ** 2 + ((gy - cy) / rad) ** 2 < 1
-                 and rr.random() > (((gx - cx) / rad) ** 2 + ((gy - cy) / rad) ** 2) * 1.15]
-        o.append('<path fill="%s" opacity=".5" d="%s"/>' % (
-            col, "".join(f"M{x} {y}h{B}v{B}h{-B}z" for x, y in cells)))
-    stars = [(rr.randrange(0, W, B), rr.randrange(0, H, B)) for _ in range(95)]
-    o.append('<path fill="#cfe0ff" opacity=".5" d="%s"/>' % "".join(
-        f"M{x} {y}h5v5h-5z" for x, y in stars))
-    return "".join(o)
-
-
-def art():
-    data = base64.b64encode(ART.read_bytes()).decode()
-    w, h = 340 * ART_SCALE, 350 * ART_SCALE
-    # a slow float, so the piece breathes without the art itself being re-drawn
-    float_ = anim("transform", [(0, "0 0"), (T / 2, "0 -8")], tag="animateTransform", extra=TR)
-    recoil = anim("transform", [(0, "0 0"), (CAST_T, "0 0"), (FIRE_T - 0.06, "7 0"),
-                                (FIRE_T + 0.12, "-9 0"), (HOLD_T, "-5 0"), (FADE_T + 0.4, "0 0")],
-                  tag="animateTransform", extra=TR)
-    wing = frames("wingq", ART_X + WING["x"] * ART_SCALE, ART_Y + WING["y"] * ART_SCALE,
-                  WING["w"] * ART_SCALE, WING["h"] * ART_SCALE, 0.0, T, "cycle", slot=0.17)
-    return (f'<g>{float_}<g>{recoil}'
-            f'<image x="{ART_X}" y="{ART_Y}" width="{w:.0f}" height="{h:.0f}" '
-            f'image-rendering="pixelated" preserveAspectRatio="xMidYMid meet" '
-            f'href="data:image/png;base64,{data}"/>{wing}</g></g>')
-
-
-def frames(kind: str, x: float, y: float, w: float, h: float,
-           t0: float, t1: float, mode: str, extra: str = "",
-           lo: int = 0, hi: int | None = None, slot: float = 0.075) -> str:
-    """Play a folder of PNG frames as a sprite animation between t0 and t1.
-
-    mode "cycle" loops the frames over the window; mode "progress" plays them once across
-    it and holds the last one. Each frame is one <image> whose opacity is switched on and
-    off discretely, which is the only way to flip frames inside a plain <img> SVG.
-    """
-    files = sorted(FX.glob(f"{kind}_*.png"), key=lambda f: int(f.stem.split("_")[1]))
-    assert files, f"no {kind} frames in {FX}; run node pixel/fx.js first"
-    files = files[lo:hi]
-    n = len(files)
-    out = []
+def frames_anim(kind, x, y, w, h, t0, t1, mode, lo=0, hi=None, slot=0.075, extra=""):
+    files = sorted(FX.glob(f"{kind}_*.png"), key=lambda f: int(f.stem.split("_")[1]))[lo:hi]
+    assert files, f"no {kind} frames in {FX}"
+    n, out = len(files), []
     for i, f in enumerate(files):
         data = base64.b64encode(f.read_bytes()).decode()
         times, vals = [0.0], ["0"]
@@ -115,10 +90,7 @@ def frames(kind: str, x: float, y: float, w: float, h: float,
                 t += slot * n
         else:
             span = (t1 - t0) / n
-            a, b = t0 + i * span, t0 + (i + 1) * span
-            if i == n - 1:
-                b = t1
-            times += [a, b]
+            times += [t0 + i * span, t1 if i == n - 1 else t0 + (i + 1) * span]
             vals += ["1", "0"]
         times.append(T)
         vals.append("0")
@@ -131,97 +103,147 @@ def frames(kind: str, x: float, y: float, w: float, h: float,
     return "".join(out)
 
 
-def arm():
-    """His casting arm, drawn in the coat's own tones: it swings up, then holds extended.
-
-    The reference is a single flat illustration whose arms are not separable from the coat,
-    so this arm is drawn rather than cut out of it, and sits on top of the art.
-    """
-    size = ARM_SZ * ART_SCALE
-    x = SHOULDER_X - ARM_SHX * ART_SCALE
-    y = SHOULDER_Y - ARM_SHY * ART_SCALE
-    swing = frames("arm", x, y, size, size, CAST_T, FIRE_T, "progress", lo=0, hi=5)
-    hold = frames("arm", x, y, size, size, FIRE_T, FADE_T, "cycle", lo=5)
-    return swing + hold
-
-
-def cast():
-    """The rune circle in his hand: it gathers, then holds while the beam runs."""
-    return frames("cast", HAND_X - CAST_R / 2, HAND_Y - CAST_R / 2, CAST_R, CAST_R,
-                  CAST_T, HOLD_T, "cycle")
+# --- background ---------------------------------------------------------------
+def background():
+    rr = random.Random(11)
+    B = 10
+    o = [f'<rect width="{W}" height="{H}" fill="#05060d"/>']
+    for cx, cy, rad, col in ((260, 250, 340, "#131c40"), (960, 180, 300, "#191233")):
+        cells = [(gx, gy) for gy in range(0, H, B) for gx in range(0, W, B)
+                 if ((gx - cx) / rad) ** 2 + ((gy - cy) / rad) ** 2 < 1
+                 and rr.random() > (((gx - cx) / rad) ** 2 + ((gy - cy) / rad) ** 2) * 1.1]
+        o.append('<path fill="%s" opacity=".45" d="%s"/>' % (
+            col, "".join(f"M{x} {y}h{B}v{B}h{-B}z" for x, y in cells)))
+    stars = [(rr.randrange(0, W, 5), rr.randrange(0, H, 5)) for _ in range(120)]
+    o.append('<path fill="#c8d8ff" opacity=".42" d="%s"/>' % "".join(
+        f"M{x} {y}h4v4h-4z" for x, y in stars))
+    return "".join(o)
 
 
-def beam():
-    """The blast itself, stretched from the circle to the panel's border."""
-    x = HAND_X + 8
-    w = PANEL_X + 8 - x
-    return frames("beam", x, HAND_Y - 92, w, 184, FIRE_T, HOLD_T, "cycle")
+def scanlines():
+    """One CRT treatment over everything, so the art and the interface share a surface."""
+    rows = "".join(f'<rect y="{y}" width="{W}" height="2"/>' for y in range(0, H, 4))
+    return f'<g fill="#000000" opacity=".16">{rows}</g>'
 
 
-def impact():
-    """Frost climbing the border where the beam lands, built from the same palette."""
-    # mirrored, so the sheet of ice lands on the border and the shards grow outward
-    # toward the beam instead of across the panel's text
-    x, w = PANEL_X - 102, 118
-    grow = (f'<g transform="translate({2 * x + w} 0) scale(-1 1)">'
-            + frames("impact", x, PANEL_Y, w, PANEL_H, FIRE_T + 0.25, HOLD_T, "progress")
-            + "</g>")
-    flash = (f'<circle cx="{PANEL_X}" cy="{HAND_Y}" r="0" fill="#ffffff" opacity=".85">'
-             + anim("r", [(0, "0"), (FIRE_T + 0.2, "0"), (FIRE_T + 0.38, "54"),
-                          (FIRE_T + 0.9, "0")]) + "</circle>")
-    return grow + flash
+def brackets(x, y, w, h, size=22, col=ICE):
+    """Corner brackets, the standard way a select screen marks a live slot."""
+    o = []
+    for cx, cy, sx, sy in ((x, y, 1, 1), (x + w, y, -1, 1), (x, y + h, 1, -1), (x + w, y + h, -1, -1)):
+        o.append(f'<path fill="none" stroke="{col}" stroke-width="5" '
+                 f'd="M{cx + sx * size} {cy} H{cx} V{cy + sy * size}"/>')
+    return "".join(o)
 
 
+# --- portrait -----------------------------------------------------------------
+def portrait():
+    p = PORT
+    data = base64.b64encode(ART.read_bytes()).decode()
+    aw, ah = ART_W * ART_SCALE, ART_H * ART_SCALE
+    float_ = anim("transform", [(0, "0 0"), (T / 2, "0 -5")], tag="animateTransform",
+                  extra='type="translate" additive="sum"')
+    plate_h = 46
+    o = [f'<rect x="{p["x"]}" y="{p["y"]}" width="{p["w"]}" height="{p["h"]}" fill="#0a0f1e" '
+         f'stroke="{INK}" stroke-width="5"/>',
+         f'<rect x="{p["x"] + 8}" y="{p["y"] + 8}" width="{p["w"] - 16}" height="{p["h"] - 16}" '
+         f'fill="none" stroke="#1d2744" stroke-width="2"/>',
+         f'<g>{float_}<image x="{ART_X:.0f}" y="{ART_Y:.0f}" width="{aw:.0f}" height="{ah:.0f}" '
+         f'image-rendering="pixelated" href="data:image/png;base64,{data}"/></g>']
+    # name plate along the bottom of the frame
+    py = p["y"] + p["h"] - plate_h - 10
+    o.append(f'<rect x="{p["x"] + 10}" y="{py}" width="{p["w"] - 20}" height="{plate_h}" fill="{INK}"/>')
+    o.append(f'<path fill="{ICE}" d="{text_path(PLATE, p["x"] + 26, py + 16, 3)}"/>')
+    o.append(f'<path fill="{MUTE}" d="'
+             f'{text_path("FROST SPIRIT", p["x"] + p["w"] - 26 - text_w("FROST SPIRIT", 2), py + 19, 2)}"/>')
+    o.append(brackets(p["x"], p["y"], p["w"], p["h"]))
+    return "".join(o)
+
+
+# --- the shot: frost bursts out of the frame and freezes the panel -------------
+def blast():
+    gap_x0 = PORT["x"] + PORT["w"] - 16
+    gap_x1 = PANEL["x"] + 10
+    mid_y = PORT["y"] + PORT["h"] * 0.46
+    beam = frames_anim("beam", gap_x0, mid_y - 86, gap_x1 - gap_x0, 172, FIRE_T, HOLD_T, "cycle")
+    # frost on the panel's border, mirrored so the crystals grow back toward the beam
+    x, w = PANEL["x"] - 54, 66
+    ice = (f'<g transform="translate({2 * x + w} 0) scale(-1 1)">'
+           + frames_anim("impact", x, PANEL["y"], w, PANEL["h"], FIRE_T + 0.25, HOLD_T, "progress")
+           + "</g>")
+    flash = (f'<circle cx="{PANEL["x"]}" cy="{mid_y}" r="0" fill="#ffffff" opacity=".8">'
+             + anim("r", [(0, "0"), (FIRE_T + 0.18, "0"), (FIRE_T + 0.36, "60"), (FIRE_T + 0.9, "0")])
+             + "</circle>")
+    # the frame's own brackets flare as the power leaves it
+    flare = (f'<g opacity="0">{anim("opacity", [(0, "0"), (FIRE_T - 0.2, "0"), (FIRE_T + 0.1, "1"), (HOLD_T, ".5"), (FADE_T, "0")])}'
+             + brackets(PORT["x"], PORT["y"], PORT["w"], PORT["h"], 22, ICE_PALE) + "</g>")
+    return ice + beam + flash + flare
+
+
+# --- data panel ---------------------------------------------------------------
 def panel():
-    x, y, w = PANEL_X, PANEL_Y, PANEL_W
-    o = [f'<rect x="{x + 7}" y="{y + 8}" width="{w}" height="{PANEL_H}" fill="#03040a" opacity=".65"/>',
-         f'<rect x="{x}" y="{y}" width="{w}" height="{PANEL_H}" fill="#f5f7fc" opacity=".96"/>',
-         f'<rect x="{x}" y="{y}" width="{w}" height="{PANEL_H}" fill="none" stroke="#0d0a14" stroke-width="5"/>',
-         f'<rect x="{x}" y="{y}" width="{w}" height="44" fill="#0d0a14"/>',
-         f'<path fill="#8fd9ff" d="{text_path("SELECT PLAYER", x + PAD, y + 15, 2)}"/>',
-         f'<path fill="#ffd98a" d="{text_path("P1", x + w - PAD - text_w("P1", 3), y + 12, 3)}"/>']
-    cy = y + 70
-    o.append(f'<path fill="#0d0a14" d="{text_path(NAME, x + PAD, cy, 5)}"/>')
-    cy += 46
-    o.append(f'<path fill="#5a6678" d="{text_path(CLASS_LINE, x + PAD, cy, 2)}"/>')
-    cy += 24
-    o.append(f'<rect x="{x + PAD}" y="{cy}" width="{w - 2 * PAD}" height="3" fill="#0d0a14"/>')
-    cy += 20
+    p = PANEL
+    x, y, w = p["x"], p["y"], p["w"]
+    o = [f'<rect x="{x}" y="{y}" width="{w}" height="{p["h"]}" fill="{PAPER}" opacity=".97"/>',
+         f'<rect x="{x}" y="{y}" width="{w}" height="{p["h"]}" fill="none" stroke="{INK}" stroke-width="5"/>',
+         f'<rect x="{x}" y="{y}" width="{w}" height="46" fill="{INK}"/>',
+         f'<path fill="{ICE}" d="{text_path("SELECT PLAYER", x + PAD, y + 16, 2)}"/>',
+         f'<path fill="#ffd98a" d="{text_path("P1", x + w - PAD - text_w("P1", 3), y + 13, 3)}"/>']
+    cy = y + 74
+    o.append(f'<path fill="{INK}" d="{text_path(NAME, x + PAD, cy, 4)}"/>')
+    cy += 40
+    o.append(f'<path fill="{MUTE}" d="{text_path(TITLE, x + PAD, cy, 2)}"/>')
+    cy += 22
+    o.append(f'<rect x="{x + PAD}" y="{cy}" width="{w - 2 * PAD}" height="3" fill="{INK}"/>')
+    cy += 18
+
     for label, value, frac in STATS:
-        o.append(f'<path fill="#5a6678" d="{text_path(label, x + PAD, cy, 2)}"/>')
-        o.append(f'<path fill="#0d0a14" d="{text_path(value, x + w - PAD - text_w(value, 2), cy, 2)}"/>')
-        cy += 17
-        o.append(f'<rect x="{x + PAD}" y="{cy}" width="{w - 2 * PAD}" height="12" fill="#dde3ee"/>')
-        o.append(f'<rect x="{x + PAD}" y="{cy}" width="0" height="12" fill="#3f8fd0">'
-                 + anim("width", [(0, "0"), (T * .5, f"{(w - 2 * PAD) * frac:.0f}")]) + "</rect>")
-        cy += 20
-    cy += 10
-    o.append(f'<path fill="#0d0a14" d="{text_path("SPECIAL ABILITY:", x + PAD, cy, 2)}"/>')
-    cy += 26
+        o.append(f'<path fill="{MUTE}" d="{text_path(label, x + PAD, cy, 2)}"/>')
+        o.append(f'<path fill="{INK}" d="{text_path(value, x + w - PAD - text_w(value, 2), cy, 2)}"/>')
+        cy += 16
+        track = w - 2 * PAD
+        o.append(f'<rect x="{x + PAD}" y="{cy}" width="{track}" height="13" fill="#dde3ee"/>')
+        o.append(f'<rect x="{x + PAD}" y="{cy}" width="0" height="13" fill="#2f7fc0">'
+                 + anim("width", [(0, "0"), (T * .45, f"{track * frac:.0f}")]) + "</rect>")
+        # the bar's leading edge catches the ice colour
+        o.append(f'<rect x="{x + PAD}" y="{cy}" width="0" height="13" fill="{ICE}" opacity=".9">'
+                 + anim("width", [(0, "0"), (T * .45, f"{max(4, track * frac * 0.06):.0f}")])
+                 + anim("x", [(0, f"{x + PAD}"), (T * .45, f"{x + PAD + track * frac - 6:.0f}")]) + "</rect>")
+        cy += 18
+
+    cy += 8
+    o.append(f'<path fill="{INK}" d="{text_path("SPECIAL ABILITY", x + PAD, cy, 2)}"/>')
+    cy += 24
     for i, (name, detail) in enumerate(ABILITIES):
-        o.append(f'<path fill="#8f1f33" d="{text_path(name, x + PAD + 14, cy, 2)}"/>')
-        o.append(f'<path fill="#5a6678" d="{text_path(detail, x + PAD + 14 + text_w(name, 2) + 16, cy, 2)}"/>')
-        o.append(f'<rect x="{x + PAD}" y="{cy + 1}" width="7" height="12" fill="#8fd9ff" opacity="0">'
-                 + anim("opacity", [(0, "0"), (i * T / 5, "0"), (i * T / 5 + .1, "1"),
-                                    ((i + 1) * T / 5 - .1, "1"), ((i + 1) * T / 5, "0")]) + "</rect>")
-        cy += 24
-    assert cy + 8 <= y + PANEL_H, f"panel content runs to {cy}, panel ends at {y + PANEL_H}"
-    for label, _, _ in STATS:
-        assert text_w(label, 2) + 40 <= w - 2 * PAD, label
-    for name, detail in ABILITIES:
-        assert text_w(name, 2) + 16 + text_w(detail, 2) + 14 <= w - 2 * PAD, f"{name} line too wide"
+        o.append(f'<path fill="{ACCENT}" d="{text_path(name, x + PAD + 18, cy, 2)}"/>')
+        o.append(f'<path fill="{MUTE}" d="'
+                 f'{text_path(detail, x + PAD + 18 + text_w(name, 2) + 18, cy, 2)}"/>')
+        o.append(f'<path fill="{ICE}" opacity="0" d="'
+                 f'M{x + PAD} {cy} l10 6 l-10 6 z">'
+                 + anim("opacity", [(0, "0"), (i * T / 5, "0"), (i * T / 5 + .08, "1"),
+                                    ((i + 1) * T / 5 - .08, "1"), ((i + 1) * T / 5, "0")]) + "</path>")
+        cy += 23
+
+    foot = y + p["h"] - 30
+    o.append(f'<rect x="{x + PAD}" y="{foot - 16}" width="{w - 2 * PAD}" height="2" fill="#c9d1e0"/>')
+    o.append(f'<path fill="{INK}" opacity="1" d="{text_path("PRESS START", x + PAD, foot, 2)}">'
+             + anim("opacity", [(0, "1"), (T * .25, "0"), (T * .5, "1"), (T * .75, "0")]) + "</path>")
+    o.append(f'<path fill="{MUTE}" d="'
+             f'{text_path("BME + CS, UT AUSTIN", x + w - PAD - text_w("BME + CS, UT AUSTIN", 2), foot, 2)}"/>')
+    assert cy < foot - 24, f"panel content runs to {cy}, footer at {foot}"
     return "".join(o)
 
 
 def build():
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" '
-            f'role="img" aria-label="Pixel-art character with a frost dragon spirit beside a '
-            f'player-select panel listing Fahim Jahingir\'s projects and stats">'
-            f'<clipPath id="c"><rect width="{W}" height="{H}" rx="16"/></clipPath>'
-            f'<g clip-path="url(#c)">{background()}{art()}{arm()}{panel()}{impact()}{beam()}{cast()}</g></svg>')
+            f'role="img" aria-label="Character select screen: a frost spirit portrait on the left, '
+            f'and a panel listing Fahim Jahingir\'s projects and statistics on the right">'
+            f'<clipPath id="c"><rect width="{W}" height="{H}" rx="18"/></clipPath>'
+            f'<g clip-path="url(#c)">{background()}{portrait()}{panel()}{blast()}{scanlines()}</g></svg>')
 
 
 if __name__ == "__main__":
     assert ART.exists(), f"missing {ART}"
+    assert PORT["x"] + PORT["w"] < PANEL["x"], "portrait and panel overlap"
+    assert PANEL["x"] + PANEL["w"] <= W - 30, "panel runs off the canvas"
     OUT.write_text(build(), encoding="utf-8")
     print(f"wrote {OUT} ({OUT.stat().st_size / 1024:.1f} KB)")
