@@ -49,6 +49,7 @@ ART_Y = PORT["y"] + 16
 # charge -> wind back -> snap forward -> fire -> settle, the shape of an anime special
 CHARGE_T, SNAP_T, FIRE_T, HOLD_T, FADE_T = 1.9, 3.3, 3.5, 6.6, 7.6
 ORB = dict(ax=248, ay=245, size=116)            # the charge, in artwork coordinates
+FIGURE = dict(x=207, y=153, w=73, h=183)        # the patch that moves him, not the dragon
 
 NAME = "FAHIM JAHINGIR"
 TITLE = "RESEARCH ENGINEER"
@@ -144,18 +145,14 @@ def portrait():
     aw, ah = ART_W * ART_SCALE, ART_H * ART_SCALE
     tr = 'type="translate" additive="sum"'
     float_ = anim("transform", [(0, "0 0"), (T / 2, "0 -5")], tag="animateTransform", extra=tr)
-    # he leans away as the charge builds, then drives forward on the release
-    lunge = anim("transform", [(0, "0 0"), (CHARGE_T, "0 0"), (SNAP_T, "-9 3"),
-                               (FIRE_T + 0.12, "11 -2"), (HOLD_T, "5 0"), (FADE_T + 0.5, "0 0")],
-                 tag="animateTransform", extra=tr)
     plate_h = 46
     o = [f'<rect x="{p["x"]}" y="{p["y"]}" width="{p["w"]}" height="{p["h"]}" fill="#0a0f1e" '
          f'stroke="{INK}" stroke-width="5"/>',
          f'<rect x="{p["x"] + 8}" y="{p["y"] + 8}" width="{p["w"] - 16}" height="{p["h"] - 16}" '
          f'fill="none" stroke="#1d2744" stroke-width="2"/>',
-         f'<g>{float_}<g>{lunge}<image x="{ART_X:.0f}" y="{ART_Y:.0f}" width="{aw:.0f}" '
+         f'<g>{float_}<image x="{ART_X:.0f}" y="{ART_Y:.0f}" width="{aw:.0f}" '
          f'height="{ah:.0f}" image-rendering="pixelated" href="data:image/png;base64,{data}"/>'
-         f'{orb()}</g></g>']
+         f'{figure()}{orb()}</g>']
     # name plate along the bottom of the frame
     py = p["y"] + p["h"] - plate_h - 10
     o.append(f'<rect x="{p["x"] + 10}" y="{py}" width="{p["w"] - 20}" height="{plate_h}" fill="{INK}"/>')
@@ -164,6 +161,17 @@ def portrait():
              f'{text_path("FROST SPIRIT", p["x"] + p["w"] - 26 - text_w("FROST SPIRIT", 2), py + 19, 2)}"/>')
     o.append(brackets(p["x"], p["y"], p["w"], p["h"]))
     return "".join(o)
+
+
+def figure():
+    """Only he winds back and lunges: a patch of the artwork resampled around his body,
+    so the dragon behind him does not move with him."""
+    fx_ = ART_X + FIGURE["x"] * ART_SCALE
+    fy = ART_Y + FIGURE["y"] * ART_SCALE
+    fw, fh = FIGURE["w"] * ART_SCALE, FIGURE["h"] * ART_SCALE
+    wind = frames_anim("char", fx_, fy, fw, fh, CHARGE_T, FIRE_T, "progress", lo=0, hi=5)
+    settle = frames_anim("char", fx_, fy, fw, fh, FIRE_T, FADE_T + 0.6, "progress", lo=5)
+    return wind + settle
 
 
 def orb():
