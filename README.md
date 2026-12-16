@@ -4,6 +4,12 @@ Biomedical engineering and computer science at UT Austin. I build models on real
 
 ### Projects
 
+#### Tools
+
+| | |
+|---|---|
+| 🔍 **[splitaudit](https://github.com/fahimjahingir-arch/splitaudit)** | Of the molecules you are calling held out, how many does your model effectively already have? Audits a train/test split for leakage before anything is trained, and builds one that passes. On TDC's hERG set it finds that a scaffold-disjoint split still hands the model 14.6% of its test set verbatim. RDKit · pip-installable · CLI |
+
 #### Drug discovery and cheminformatics
 
 | | |

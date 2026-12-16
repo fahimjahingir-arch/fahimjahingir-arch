@@ -70,8 +70,8 @@ def uptime(since: date, today: date | None = None) -> str:
 
 
 # Every value below is measured, and re-checked against the GitHub API on 2026-12-16:
-# 11 public repos, 121 commits on default branches, 585 test functions in 49 test files,
-# GitHub Actions on 7 of the 11. Project numbers come from each repository's own README,
+# 12 public repos, 125 commits on default branches, 625 test functions in 54 test files,
+# GitHub Actions on 8 of the 12. Project numbers come from each repository's own README,
 # which in turn cites the results files that produced them.
 #
 # The split into "Models" and "Evaluation" is the point of the card. Anyone can report a
@@ -100,9 +100,9 @@ SECTIONS = [
         ("Shortcut test", "same answer with the tumour removed?"),
     ]),
     ("Engineering", [
-        ("Tests", "585 across 49 files"),
-        ("CI", "GitHub Actions on 7 of 11 repos"),
-        ("Repos", "11 public, 121 commits, Python 97.8%"),
+        ("Tests", "625 across 54 files"),
+        ("CI", "GitHub Actions on 8 of 12 repos"),
+        ("Repos", "12 public, 125 commits, Python 97.9%"),
     ]),
 ]
 
