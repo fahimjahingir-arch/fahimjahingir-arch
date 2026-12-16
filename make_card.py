@@ -69,8 +69,8 @@ def uptime(since: date, today: date | None = None) -> str:
     return ", ".join(parts) or "today"
 
 
-# Every value below is measured, and re-checked against the GitHub API on 2026-12-15:
-# 11 public repos, 112 commits on default branches, 585 test functions in 49 test files,
+# Every value below is measured, and re-checked against the GitHub API on 2026-12-16:
+# 11 public repos, 121 commits on default branches, 585 test functions in 49 test files,
 # GitHub Actions on 7 of the 11. Project numbers come from each repository's own README,
 # which in turn cites the results files that produced them.
 #
@@ -102,7 +102,7 @@ SECTIONS = [
     ("Engineering", [
         ("Tests", "585 across 49 files"),
         ("CI", "GitHub Actions on 7 of 11 repos"),
-        ("Repos", "11 public, 112 commits, Python 97.8%"),
+        ("Repos", "11 public, 121 commits, Python 97.8%"),
     ]),
 ]
 
