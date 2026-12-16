@@ -1,34 +1,18 @@
-<p align="center">
-  <img src="arena.svg" alt="Pixel-art brawl: six fighters sharing one face trade sword, fire, water, light and arcane attacks above a floating platform, beside a panel of project stats" width="100%">
-</p>
-
-### Hi, I'm Fahim 👋
-
-Biomedical engineering and computer science student at UT Austin, interested in computational
-biology, machine learning and biomedical data science. I build reproducible research pipelines for
-molecular, genomic, clinical and imaging data, with the emphasis on validation and statistical
-rigour rather than headline accuracy.
+<img alt="Fahim Jahingir: a terminal-style card with an ASCII portrait, stack, model results, evaluation findings and repository statistics" src="card_dark.svg" width="100%">
 
 ### Projects
 
 | | |
 |---|---|
-| 🧬 **[Pseudobulk Atlas](https://github.com/fahimjahingir-arch/pseudobulk-atlas)** | Single-cell transcriptomics done carefully: 24,119 QC-passed cells from 8 paired donors, doublet calls benchmarked against genotype truth, batch-integration trade-offs, and donor-aware pseudobulk differential expression. Scanpy · scVI · PyDESeq2 |
-| 💊 **[hERG Scaffold-Split Benchmark](https://github.com/fahimjahingir-arch/herg-scaffold-split-benchmark)** | How much does random-split validation overstate generalisation to new chemistry? AUROC 0.923 under random splits vs 0.847 when test compounds are genuinely novel. RDKit · scikit-learn |
 | 🧠 **[Oncoscope](https://github.com/fahimjahingir-arch/oncoscope)** | Brain-tumour MRI segmentation and classification, tested on 48 held-out patients (93.8% per-patient accuracy). Erasing the tumour only drops accuracy to 83.5%, which says a lot about what the model is really using. PyTorch |
-| 🔬 **[Cervical Cancer Screening Analysis](https://github.com/fahimjahingir-arch/cervical-cancer-screening-analysis)** | Clinical biostatistics in R on 858 records: a paired comparison of two screening tests (Schiller 87.3% vs cytology 32.7% sensitivity) and adjusted logistic regression, independently re-checked in Python. Course project with Evan Wisnoski and Mich Obia. R · ggplot2 · statsmodels |
 | 😴 **[Somnus](https://github.com/fahimjahingir-arch/somnus)** | Sleep staging from a single EEG channel with a CNN + transformer, tested on people it has never seen, aged 25–89 (κ = 0.73, against the κ ≈ 0.76–0.80 two human scorers typically reach). PyTorch · MNE · R |
-| 🦴 **[Sacral Resection Guide](https://github.com/fahimjahingir-arch/sacral-resection-guide)** | CT-to-print pipeline for a patient-specific surgical guide: resection planning, seating-stability simulation and FEA. Research prototype, not clinically validated. |
+| 💊 **[hERG Scaffold-Split Benchmark](https://github.com/fahimjahingir-arch/herg-scaffold-split-benchmark)** | How much does random-split validation overstate generalisation to new chemistry? AUROC 0.923 under random splits against 0.847 when test compounds are genuinely novel — and stereoisomer leakage in the standard scaffold split was worth another 0.025. RDKit · scikit-learn |
+| 🧪 **[Antibody Affinity Benchmark](https://github.com/fahimjahingir-arch/antibody-affinity-benchmark)** | Does 3D structure beat sequence alone for predicting mutation-induced ΔΔG in antibody–antigen complexes? Under leave-one-lineage-group-out folds, structure wins and sequence-only features carry no usable signal. |
+| 🤖 **[Autonomous Biomedical R&D](https://github.com/fahimjahingir-arch/autonomous-biomedical-rd)** | A policy-enforced orchestrator that runs coding agents as a research team: one gateway for budgets and schema validation, cross-model review, claims kept only when a retrieved source backs them, and human approval before anything consequential. |
+| 🧬 **[Pseudobulk Atlas](https://github.com/fahimjahingir-arch/pseudobulk-atlas)** | Single-cell transcriptomics done carefully: 24,119 QC-passed cells from 8 paired donors, doublet calls benchmarked against genotype truth, batch-integration trade-offs, and donor-aware pseudobulk differential expression. Scanpy · scVI · PyDESeq2 |
+| 🔬 **[Cervical Cancer Screening Analysis](https://github.com/fahimjahingir-arch/cervical-cancer-screening-analysis)** | Clinical biostatistics in R on 858 records: a paired comparison of two screening tests (Schiller 87.3% against cytology 32.7% sensitivity) and adjusted logistic regression, independently re-checked in Python. With Evan Wisnoski and Mich Obia. |
+| 📈 **[NeuroERP](https://github.com/fahimjahingir-arch/neuroerp-alcohol)** | Participant-level visual ERP contrast on the UCI EEG database, with a trial-count reliability analysis and an audit of how much letting one person's trials cross the train/test split inflates accuracy. |
+| 🦴 **[Sacral Resection Guide](https://github.com/fahimjahingir-arch/sacral-resection-guide)** | CT to 3D-printed patient-specific surgical guide: segmentation, resection planning, guide generation, stability simulation and an FEA bench-test kit. Research and education only, not for clinical use. |
 
-### Toolbox
-
-**Languages** `Python` `R` `SQL`
-**Analysis** `NumPy` `pandas` `SciPy` `scikit-learn` `statsmodels` `ggplot2`
-**Domain** `RDKit` `Scanpy` `AnnData` `scVI` `PyDESeq2` `MNE`
-**Deep learning** `PyTorch`
-**Engineering** `Git` `pytest` `GitHub Actions`
-
----
-
-<sub>Banner: original pixel art, generated as an animated SVG by <code>make_arena.py</code>. The earlier
-ninja banner is still here as <code>banner.svg</code> (<code>make_banner.py</code>).</sub>
+<sub>Card generated by <code>make_card.py</code> from an ASCII portrait built with <code>pixel/make_ascii.py</code>.
+Earlier animated pixel banners are kept as <code>profile.svg</code>, <code>arena.svg</code> and <code>banner.svg</code>.</sub>

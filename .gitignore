@@ -2,4 +2,26 @@ preview.html
 __pycache__/
 sprites.svg
 hero_sheet.svg
-pixel/
+
+# Working images stay out: they include the source photographs.
+# The scripts and the generated ASCII do get committed, so the card can be rebuilt.
+pixel/*.png
+pixel/*.jpg
+pixel/*.jpeg
+pixel/*.webp
+pixel/fx/
+pixel/frames/
+
+# One-off experiments from the pixel-art attempts. They carry absolute paths from the
+# machine they were written on, so they stay local; make_ascii.py, which builds the card,
+# is committed and takes its one path from the environment.
+pixel/step*.js
+pixel/rig_step1.js
+pixel/skin_probe.js
+pixel/arm.js
+pixel/char.js
+pixel/wing*.js
+pixel/beam.js
+pixel/reskin.js
+pixel/fx.js
+pixel/orb.js
