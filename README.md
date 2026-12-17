@@ -16,7 +16,7 @@ Biomedical engineering and computer science at UT Austin. I build models on real
 |---|---|
 | 💊 **[hERG Scaffold-Split Benchmark](https://github.com/fahimjahingir-arch/herg-scaffold-split-benchmark)** | How much does random-split validation overstate generalisation to new chemistry? AUROC 0.923 under random splits against 0.847 when test compounds are genuinely novel — and stereoisomer leakage in the standard scaffold split was worth another 0.025. RDKit · scikit-learn |
 | 🧪 **[Antibody Affinity Benchmark](https://github.com/fahimjahingir-arch/antibody-affinity-benchmark)** | Does 3D structure beat sequence alone for predicting mutation-induced ΔΔG in antibody–antigen complexes? Under leave-one-lineage-group-out folds, structure wins and sequence-only features carry no usable signal. |
-| ⚛️ **[Protein–Ligand Energetics](https://github.com/fahimjahingir-arch/protein-ligand-energetics)** | How closely do pretrained AP-Net interaction energies match SAPT0 references? A feasibility gate runs first and publishes its own verdicts: Psi4 and the 2020 weights both run here, 117.5 s per dimer, so the full plan stands. No benchmark result yet, and none is claimed. |
+| ⚛️ **[Protein–Ligand Energetics](https://github.com/fahimjahingir-arch/protein-ligand-energetics)** | How closely do pretrained AP-Net interaction energies match SAPT0 references? Total-energy MAE 1.172 kcal/mol against 3.955 for predicting zero, and 89% of it is a bias toward underbinding. On hydrogen-bonded dimers built from monomers the model never saw, the error is 48% of the interaction energy. 28 reference labels were recomputed with Psi4 to confirm the failure is the model's, not the labels'. Psi4 · TensorFlow · 171 tests |
 
 #### Clinical and neuro AI
 
