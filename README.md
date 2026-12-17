@@ -8,7 +8,7 @@ Biomedical engineering and computer science at UT Austin. I build models on real
 
 | | |
 |---|---|
-| 🔍 **[splitaudit](https://github.com/fahimjahingir-arch/splitaudit)** | Of the molecules you are calling held out, how many does your model effectively already have? Audits a train/test split for leakage before anything is trained, and builds one that passes. On TDC's hERG set it finds that a scaffold-disjoint split still hands the model 14.6% of its test set verbatim. RDKit · pip-installable · CLI |
+| 🔍 **[splitaudit](https://github.com/fahimjahingir-arch/splitaudit)** | Of the molecules you are calling held out, how many does your model effectively already have? Audits a train/test split for leakage before anything is trained, and builds one that passes. On TDC's hERG set it finds that a scaffold-disjoint split still hands the model 14.6% of its test set verbatim. Also audits for 3D-aware models, where those stereoisomers are genuinely different molecules and the leak falls to 3.9%. RDKit · `pip install` from v0.1.0 · CLI that exits non-zero on a leaking split |
 
 #### Drug discovery and cheminformatics
 
